@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+backend/app/data/storage/chroma_db/
+backend/app/data/storage/uploads/
+backend/app/data/storage/reports/
+.DS_Store

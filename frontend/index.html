@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Комплаенс-ассистент · 152-ФЗ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">§</span>
+        <div>
+          <h1>Комплаенс-ассистент</h1>
+          <p class="subtitle">Оценка соответствия 152-ФЗ, ПП № 1119, приказу ФСТЭК № 21 — на RAG</p>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="evaluate">Оценить документ</button>
+        <button class="tab" data-tab="requirements">Требования</button>
+        <button class="tab" data-tab="history">История отчётов</button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+
+      <section class="panel active" id="panel-evaluate">
+        <div class="card">
+          <h2>Источник документа</h2>
+          <div class="source-choice">
+            <div class="source-option">
+              <h3>Демо-документы кейса «ШопБот»</h3>
+              <p class="hint">Три документа вымышленной компании с намеренными пробелами — удобно для первого прогона.</p>
+              <div id="sample-doc-list" class="sample-list">
+                <p class="muted">Загрузка списка…</p>
+              </div>
+            </div>
+            <div class="divider">или</div>
+            <div class="source-option">
+              <h3>Загрузить свой документ</h3>
+              <p class="hint">Пока поддерживаются только .txt файлы в UTF-8, до 2 МБ.</p>
+              <label class="dropzone" id="dropzone">
+                <input type="file" id="file-input" accept=".txt" hidden />
+                <span id="dropzone-label">Выберите файл или перетащите сюда</span>
+              </label>
+              <button class="btn btn-primary" id="upload-evaluate-btn" disabled>Оценить загруженный файл</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="loading-card" hidden>
+          <div class="spinner"></div>
+          <p id="loading-text">Оцениваю документ — это может занять до минуты…</p>
+        </div>
+
+        <div class="card" id="error-card" hidden>
+          <p class="error-text" id="error-text"></p>
+        </div>
+
+        <div id="report-container"></div>
+      </section>
+
+      <section class="panel" id="panel-requirements">
+        <div class="card">
+          <h2>База требований</h2>
+          <p class="hint">Требования, на которых обучен векторный индекс. Правка — в <code>backend/app/data/requirements.json</code>, затем <code>POST /api/requirements/reindex</code>.</p>
+          <div id="requirements-list" class="requirements-list">
+            <p class="muted">Загрузка…</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-history">
+        <div class="card">
+          <h2>Ранее сформированные отчёты</h2>
+          <div id="history-list" class="history-list">
+            <p class="muted">Загрузка…</p>
+          </div>
+        </div>
+        <div id="history-report-container"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <template id="report-template">
+    <div class="card report-card">
+      <div class="report-header">
+        <div>
+          <h2>Отчёт: <span class="report-doc-name"></span></h2>
+          <p class="muted report-meta"></p>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-tile tile-compliant">
+          <span class="summary-count" data-key="compliant">0</span>
+          <span class="summary-label">Соответствует</span>
+        </div>
+        <div class="summary-tile tile-non_compliant">
+          <span class="summary-count" data-key="non_compliant">0</span>
+          <span class="summary-label">Не соответствует</span>
+        </div>
+        <div class="summary-tile tile-insufficient_data">
+          <span class="summary-count" data-key="insufficient_data">0</span>
+          <span class="summary-label">Недостаточно данных</span>
+        </div>
+        <div class="summary-tile tile-suspicious">
+          <span class="summary-count" data-key="suspicious_quotes">0</span>
+          <span class="summary-label">Цитат под вопросом</span>
+        </div>
+      </div>
+      <div class="report-items"></div>
+    </div>
+  </template>
+
+  <template id="report-item-template">
+    <div class="report-item">
+      <div class="report-item-head">
+        <span class="verdict-badge"></span>
+        <span class="requirement-source"></span>
+        <span class="quote-flag" hidden title="Цитата из документа не найдена дословно в исходном тексте">⚠ цитата не подтверждена</span>
+      </div>
+      <p class="requirement-quote"></p>
+      <p class="explanation"></p>
+      <details class="chunk-details">
+        <summary>Фрагмент документа и цитата</summary>
+        <p class="document-chunk"></p>
+      </details>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
